@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Parent Micronaut Platform BOM untuk manajemen versi dependensi -->
+    <parent>
+        <groupId>io.micronaut.platform</groupId>
+        <artifactId>micronaut-parent</artifactId>
+        <version>4.10.11</version>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>simple-micronaut-grpc</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>simple-micronaut-grpc</name>
+    <description>Aplikasi manajemen produk dengan REST API dan gRPC menggunakan Micronaut</description>
+
+    <properties>
+        <!-- Konfigurasi Java version -->
+        <jdk.version>21</jdk.version>
+        <release.version>21</release.version>
+
+        <!-- Versi untuk library non-Micronaut (io.grpc, protobuf, lombok) -->
+        <!-- Disesuaikan dengan versi yang digunakan micronaut-parent:4.10.11 BOM -->
+        <grpc.version>1.75.0</grpc.version>
+        <protobuf.version>3.25.8</protobuf.version>
+        <lombok.version>1.18.30</lombok.version>
+
+        <!-- Entry point aplikasi -->
+        <exec.mainClass>com.example.Application</exec.mainClass>
+    </properties>
+
+    <dependencies>
+
+        <!-- ==================== MICRONAUT CORE ==================== -->
+
+        <!-- HTTP Server dengan Netty -->
+        <dependency>
+            <groupId>io.micronaut</groupId>
+            <artifactId>micronaut-http-server-netty</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- HTTP Client untuk testing dan komunikasi antar service -->
+        <dependency>
+            <groupId>io.micronaut</groupId>
+            <artifactId>micronaut-http-client</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- Micronaut Runtime -->
+        <dependency>
+            <groupId>io.micronaut</groupId>
+            <artifactId>micronaut-runtime</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- ==================== gRPC ==================== -->
+
+        <!-- Micronaut gRPC Server Runtime — versi dikelola oleh micronaut-parent BOM -->
+        <dependency>
+            <groupId>io.micronaut.grpc</groupId>
+            <artifactId>micronaut-grpc-server-runtime</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- gRPC Stub untuk komunikasi client -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
+
+        <!-- gRPC Protobuf integration -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-protobuf</artifactId>
+            <version>${grpc.version}</version>
+        </dependency>
+
+        <!-- Protobuf Java runtime -->
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+            <version>${protobuf.version}</version>
+        </dependency>
+
+        <!-- ==================== DATABASE ==================== -->
+
+        <!-- Micronaut Data Hibernate JPA — versi dikelola oleh micronaut-parent BOM -->
+        <dependency>
+            <groupId>io.micronaut.data</groupId>
+            <artifactId>micronaut-data-hibernate-jpa</artifactId>
+        </dependency>
+
+        <!-- JDBC connection pool Hikari -->
+        <dependency>
+            <groupId>io.micronaut.sql</groupId>
+            <artifactId>micronaut-jdbc-hikari</artifactId>
+        </dependency>
+
+        <!-- H2 in-memory database untuk development dan testing -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ==================== VALIDATION ==================== -->
+
+        <!-- Micronaut Validation (Bean Validation / Jakarta Validation) -->
+        <dependency>
+            <groupId>io.micronaut.validation</groupId>
+            <artifactId>micronaut-validation</artifactId>
+        </dependency>
+
+        <!-- Micronaut Serde Jackson — menyediakan @Serdeable dan serialisasi JSON -->
+        <dependency>
+            <groupId>io.micronaut.serde</groupId>
+            <artifactId>micronaut-serde-jackson</artifactId>
+        </dependency>
+
+        <!-- ==================== UTILITIES ==================== -->
+
+        <!-- Lombok untuk mengurangi boilerplate code -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Jakarta Annotation API -->
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+
+        <!-- javax.annotation-api diperlukan oleh kode yang di-generate gRPC protoc -->
+        <!-- gRPC Java generator masih menggunakan @javax.annotation.Generated -->
+        <dependency>
+            <groupId>javax.annotation</groupId>
+            <artifactId>javax.annotation-api</artifactId>
+            <version>1.3.2</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ==================== LOGGING ==================== -->
+
+        <!-- Logback sebagai SLF4J implementation -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- SnakeYAML diperlukan untuk membaca application.yml -->
+        <!-- Tanpa ini, YamlPropertySourceLoader akan silently gagal memuat konfigurasi -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ==================== TESTING ==================== -->
+
+        <!-- Micronaut Test dengan JUnit 5 -->
+        <dependency>
+            <groupId>io.micronaut.test</groupId>
+            <artifactId>micronaut-test-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JUnit 5 API -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JUnit 5 Engine -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Micronaut gRPC Client Runtime untuk testing gRPC — versi dikelola oleh BOM -->
+        <dependency>
+            <groupId>io.micronaut.grpc</groupId>
+            <artifactId>micronaut-grpc-client-runtime</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <!-- Extension untuk deteksi OS (diperlukan protobuf-maven-plugin) -->
+        <extensions>
+            <extension>
+                <groupId>kr.motd.maven</groupId>
+                <artifactId>os-maven-plugin</artifactId>
+                <version>1.7.1</version>
+            </extension>
+        </extensions>
+
+        <plugins>
+
+            <!-- ==================== PROTOBUF PLUGIN ==================== -->
+            <!-- Mengkompilasi file .proto menjadi kode Java -->
+            <plugin>
+                <groupId>org.xolstice.maven.plugins</groupId>
+                <artifactId>protobuf-maven-plugin</artifactId>
+                <version>0.6.1</version>
+                <configuration>
+                    <!-- Protoc compiler artifact sesuai OS yang terdeteksi -->
+                    <protocArtifact>
+                        com.google.protobuf:protoc:${protobuf.version}:exe:${os.detected.classifier}
+                    </protocArtifact>
+                    <!-- Plugin gRPC Java untuk menghasilkan stub -->
+                    <pluginId>grpc-java</pluginId>
+                    <pluginArtifact>
+                        io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}
+                    </pluginArtifact>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <!-- Compile protobuf messages -->
+                            <goal>compile</goal>
+                            <!-- Compile gRPC service stubs -->
+                            <goal>compile-custom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- ==================== COMPILER PLUGIN ==================== -->
+            <!-- Konfigurasi annotation processor untuk Micronaut -->
+            <!-- PENTING: Lombok HARUS urutan pertama agar getter/setter ter-generate -->
+            <!-- sebelum micronaut-inject-java dan micronaut-data-processor memproses entity -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- combine.self="override" menggantikan list dari parent BOM sepenuhnya -->
+                    <!-- sehingga kita bisa kontrol penuh urutan processor -->
+                    <annotationProcessorPaths combine.self="override">
+                        <!-- 1. Lombok PERTAMA — generate getter/setter/builder sebelum yang lain -->
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <!-- 2. Micronaut core DI processor -->
+                        <path>
+                            <groupId>io.micronaut</groupId>
+                            <artifactId>micronaut-inject-java</artifactId>
+                        </path>
+                        <!-- 3. Micronaut Data processor — butuh getter dari Lombok sudah tersedia -->
+                        <path>
+                            <groupId>io.micronaut.data</groupId>
+                            <artifactId>micronaut-data-processor</artifactId>
+                        </path>
+                        <!-- 4. Micronaut gRPC annotation processor -->
+                        <path>
+                            <groupId>io.micronaut.grpc</groupId>
+                            <artifactId>micronaut-grpc-annotation</artifactId>
+                        </path>
+                        <!-- 5. Micronaut Validation processor -->
+                        <path>
+                            <groupId>io.micronaut.validation</groupId>
+                            <artifactId>micronaut-validation-processor</artifactId>
+                        </path>
+                        <!-- 6. Micronaut Serde processor untuk @Serdeable -->
+                        <path>
+                            <groupId>io.micronaut.serde</groupId>
+                            <artifactId>micronaut-serde-processor</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <!-- ==================== MICRONAUT MAVEN PLUGIN ==================== -->
+            <!-- Plugin untuk build Micronaut (termasuk Native Image) -->
+            <plugin>
+                <groupId>io.micronaut.maven</groupId>
+                <artifactId>micronaut-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Nonaktifkan test resources service karena kita pakai H2 in-memory langsung -->
+                    <!-- Test resources service akan mengambil alih datasource dan menyebabkan error -->
+                    <testResourcesEnabled>false</testResourcesEnabled>
+                </configuration>
+            </plugin>
+
+            <!-- ==================== SUREFIRE PLUGIN ==================== -->
+            <!-- Konfigurasi untuk menjalankan unit test JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*Spec.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>

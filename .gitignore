@@ -1,0 +1,9 @@
+target/
+*.class
+*.jar
+!*-sources.jar
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store

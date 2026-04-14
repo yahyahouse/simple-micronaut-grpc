@@ -1,0 +1,73 @@
+// Definisi Protocol Buffer untuk layanan manajemen produk
+// Digunakan untuk komunikasi gRPC antar service
+
+syntax = "proto3";
+
+// Nama package proto
+package product;
+
+// Package Java yang dihasilkan dari file proto ini
+option java_package = "com.example.proto";
+
+// Nama class outer yang akan membungkus semua generated code
+option java_outer_classname = "ProductProto";
+
+// Setiap message dihasilkan sebagai file Java terpisah
+option java_multiple_files = true;
+
+// ==================== SERVICE DEFINITION ====================
+
+// Layanan gRPC untuk operasi CRUD produk
+service ProductService {
+
+    // Mengambil satu produk berdasarkan ID
+    rpc GetProduct (ProductRequest) returns (ProductResponse);
+
+    // Mengambil semua daftar produk
+    rpc ListProducts (Empty) returns (ProductListResponse);
+
+    // Membuat produk baru
+    rpc CreateProduct (CreateProductRequest) returns (ProductResponse);
+
+    // Menghapus produk berdasarkan ID
+    rpc DeleteProduct (ProductRequest) returns (DeleteResponse);
+}
+
+// ==================== MESSAGE DEFINITIONS ====================
+
+// Request berisi ID produk
+message ProductRequest {
+    int64 id = 1;
+}
+
+// Request untuk membuat produk baru
+message CreateProductRequest {
+    string name        = 1;
+    string description = 2;
+    double price       = 3;
+    int32  stock       = 4;
+}
+
+// Response berisi data lengkap satu produk
+message ProductResponse {
+    int64  id          = 1;
+    string name        = 2;
+    string description = 3;
+    double price       = 4;
+    int32  stock       = 5;
+    string created_at  = 6;
+}
+
+// Response berisi daftar produk
+message ProductListResponse {
+    repeated ProductResponse products = 1;
+}
+
+// Response untuk operasi hapus
+message DeleteResponse {
+    bool   success = 1;
+    string message = 2;
+}
+
+// Pesan kosong, digunakan untuk request tanpa parameter
+message Empty {}
